@@ -1,0 +1,121 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Represents a user's profile information.",
+      "type": "object",
+      "properties": {
+        "displayName": {
+          "type": "string",
+          "description": "The user's display name."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "The user's email address."
+        },
+        "photoURL": {
+          "type": "string",
+          "format": "uri",
+          "description": "URL of the user's profile picture."
+        }
+      },
+      "required": ["displayName", "email"]
+    },
+    "Task": {
+      "title": "Task",
+      "description": "A single task item.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "priority": { "type": "string", "enum": ["low", "medium", "high"] },
+        "category": { "type": "string" },
+        "status": { "type": "string", "enum": ["todo", "in-progress", "done"] },
+        "createdAt": { "type": "object" }
+      },
+      "required": ["title", "priority", "category", "status", "createdAt"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "A category for organizing tasks.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "emoji": { "type": "string" }
+      },
+      "required": ["name", "emoji"]
+    },
+    "RoutineLog": {
+      "title": "Routine Log",
+      "description": "A log of completed routine items for a specific day.",
+      "type": "object",
+      "properties": {
+        "completedItemIds": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      },
+      "required": ["completedItemIds"]
+    },
+    "MasterRoutine": {
+      "title": "Master Routine",
+      "description": "The structure of a user's master routine for weekdays or weekends.",
+      "type": "object",
+      "properties": {
+        "sections": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string" },
+              "title": { "type": "string" },
+              "icon": { "type": "string" },
+              "order": { "type": "number" },
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": { "type": "string" },
+                    "time": { "type": "string" },
+                    "task": { "type": "string" }
+                  },
+                  "required": ["id", "time", "task"]
+                }
+              }
+            },
+            "required": ["id", "title", "icon", "order", "items"]
+          }
+        }
+      },
+      "required": ["sections"]
+    }
+  },
+  "auth": {
+    "providers": ["google.com"]
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Stores public profile information for each user."
+    },
+    "/users/{userId}/tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/Task" },
+      "description": "A user's collection of tasks."
+    },
+    "/users/{userId}/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/Category" },
+      "description": "A user's custom task categories."
+    },
+    "/users/{userId}/routineLogs/{logId}": {
+      "schema": { "$ref": "#/entities/RoutineLog" },
+      "description": "Logs of a user's completed routine tasks for each day."
+    },
+    "/users/{userId}/masterRoutines/{routineId}": {
+      "schema": { "$ref": "#/entities/MasterRoutine" },
+      "description": "Stores a user's master routine. The routineId will be 'weekday' or 'weekend'."
+    }
+  }
+}
+    

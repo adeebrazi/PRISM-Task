@@ -1,0 +1,30 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Users can only read/write their own profile data
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+    
+    // Users can only read/write their own tasks
+    match /users/{userId}/tasks/{taskId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // Users can only read/write their own categories
+    match /users/{userId}/categories/{categoryId} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // Users can only read/write their own routine logs
+    match /users/{userId}/routineLogs/{logId} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // Users can only read/write their own master routines
+    match /users/{userId}/masterRoutines/{routineId} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+  }
+}
